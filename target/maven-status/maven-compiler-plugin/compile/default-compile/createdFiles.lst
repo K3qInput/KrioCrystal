@@ -12,7 +12,9 @@ java/kiro/crystalelo/core/arena/ArenaManager.class
 java/kiro/crystalelo/core/spectator/SpectatorManager.class
 java/kiro/crystalelo/core/match/MatchManager$Match.class
 java/kiro/crystalelo/core/season/SeasonManager.class
+java/kiro/crystalelo/core/queue/QueueManager$QueueInfo.class
 java/kiro/crystalelo/config/ConfigManager.class
+java/kiro/crystalelo/core/queue/QueueManager$1.class
 java/kiro/crystalelo/database/DatabaseManager.class
 java/kiro/crystalelo/utils/MessageUtils.class
 java/kiro/crystalelo/core/stats/StatsManager.class
@@ -24,5 +26,6 @@ java/kiro/crystalelo/core/season/SeasonManager$Season.class
 java/kiro/crystalelo/core/elo/MatchResult$1.class
 java/kiro/crystalelo/CrystalEloPlugin.class
 java/kiro/crystalelo/core/elo/MatchResult.class
+java/kiro/crystalelo/core/queue/QueueManager$2.class
 java/kiro/crystalelo/data/PlayerData.class
 java/kiro/crystalelo/core/queue/QueueManager$QueueEntry.class
