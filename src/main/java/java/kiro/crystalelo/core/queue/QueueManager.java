@@ -153,7 +153,7 @@ public final class QueueManager {
      * Start the queue processing task
      */
     public void startQueueTask() {
-        // Main queue processing task - runs every 2 seconds
+        // Main queue processing task - runs every 2 seconds on main thread
         queueTask = new BukkitRunnable() {
             @Override
             public void run() {
@@ -166,16 +166,16 @@ public final class QueueManager {
                     e.printStackTrace();
                 }
             }
-        }.runTaskTimerAsynchronously(plugin, 0L, 40L); // 2 seconds
+        }.runTaskTimer(plugin, 0L, 40L); // 2 seconds - MAIN THREAD for Bukkit API safety
         
-        // Wait time update task - runs every 10 seconds
+        // Wait time update task - runs every 10 seconds on main thread
         if (showWaitTimes) {
             updateTask = new BukkitRunnable() {
                 @Override
                 public void run() {
                     updateWaitTimes();
                 }
-            }.runTaskTimerAsynchronously(plugin, 0L, 200L); // 10 seconds
+            }.runTaskTimer(plugin, 0L, 200L); // 10 seconds - MAIN THREAD for Bukkit API safety
         }
         
         logger.info("Queue processing task started (Elo-based matchmaking active)");
@@ -271,21 +271,31 @@ public final class QueueManager {
      * Main queue processing method - finds and creates matches
      */
     private void processQueue() {
-        // Process priority queue first
-        if (!priorityQueue.isEmpty()) {
-            processQueueType(priorityQueue, "priority");
+        // Try to match within priority queue first
+        if (priorityQueue.size() >= 2) {
+            if (processQueueType(priorityQueue, "priority")) {
+                return; // Found a match, exit early
+            }
         }
         
-        // Process normal queue
-        if (!normalQueue.isEmpty()) {
-            processQueueType(normalQueue, "normal");
+        // Try to match within normal queue
+        if (normalQueue.size() >= 2) {
+            if (processQueueType(normalQueue, "normal")) {
+                return; // Found a match, exit early
+            }
+        }
+        
+        // Cross-queue matching: priority vs normal for better matchmaking
+        if (!priorityQueue.isEmpty() && !normalQueue.isEmpty()) {
+            processCrossQueueMatching();
         }
     }
     
     /**
      * Process a specific queue type
+     * @return true if a match was found and created
      */
-    private void processQueueType(Queue<QueueEntry> queue, String queueType) {
+    private boolean processQueueType(Queue<QueueEntry> queue, String queueType) {
         List<QueueEntry> entries = new ArrayList<>(queue);
         
         for (int i = 0; i < entries.size() - 1; i++) {
@@ -303,6 +313,33 @@ public final class QueueManager {
                     
                     // Create match
                     createMatch(entry1, entry2, queueType);
+                    return true; // Match found
+                }
+            }
+        }
+        return false; // No match found
+    }
+    
+    /**
+     * Process cross-queue matching between priority and normal queues
+     */
+    private void processCrossQueueMatching() {
+        List<QueueEntry> priorityEntries = new ArrayList<>(priorityQueue);
+        List<QueueEntry> normalEntries = new ArrayList<>(normalQueue);
+        
+        for (QueueEntry priorityEntry : priorityEntries) {
+            if (!priorityEntry.getPlayer().isOnline()) continue;
+            
+            for (QueueEntry normalEntry : normalEntries) {
+                if (!normalEntry.getPlayer().isOnline()) continue;
+                
+                if (canMatch(priorityEntry, normalEntry)) {
+                    // Remove both players from their respective queues
+                    priorityQueue.remove(priorityEntry);
+                    normalQueue.remove(normalEntry);
+                    
+                    // Create match
+                    createMatch(priorityEntry, normalEntry, "cross-queue");
                     return; // Only process one match per cycle
                 }
             }
@@ -494,11 +531,45 @@ public final class QueueManager {
     }
     
     /**
-     * Remove disconnected players from queue
+     * Remove disconnected players from queue and update their data
      */
     private void cleanupDisconnectedPlayers() {
-        normalQueue.removeIf(entry -> !entry.getPlayer().isOnline());
-        priorityQueue.removeIf(entry -> !entry.getPlayer().isOnline());
+        // Clean normal queue
+        List<QueueEntry> disconnectedNormal = normalQueue.stream()
+            .filter(entry -> !entry.getPlayer().isOnline())
+            .collect(Collectors.toList());
+        
+        for (QueueEntry entry : disconnectedNormal) {
+            normalQueue.remove(entry);
+            cleanupPlayerState(entry);
+        }
+        
+        // Clean priority queue
+        List<QueueEntry> disconnectedPriority = priorityQueue.stream()
+            .filter(entry -> !entry.getPlayer().isOnline())
+            .collect(Collectors.toList());
+        
+        for (QueueEntry entry : disconnectedPriority) {
+            priorityQueue.remove(entry);
+            cleanupPlayerState(entry);
+        }
+    }
+    
+    /**
+     * Clean up player state when removing from queue
+     */
+    private void cleanupPlayerState(QueueEntry entry) {
+        // Update player data to reflect they're no longer in queue
+        PlayerData playerData = entry.getPlayerData();
+        playerData.setInQueue(false);
+        
+        // Remove from wait time tracking
+        waitTimeUpdates.remove(entry.getPlayer().getUniqueId());
+        
+        // Save updated player data
+        plugin.getDatabaseManager().savePlayerData(playerData);
+        
+        logger.info("Cleaned up disconnected player: " + entry.getPlayer().getName());
     }
     
     /**
@@ -509,43 +580,44 @@ public final class QueueManager {
         long maxWaitMs = maxWaitTime * 1000L;
         
         // Check normal queue timeouts
-        normalQueue.removeIf(entry -> {
-            if ((currentTime - entry.getJoinTime()) > maxWaitMs) {
-                Player player = entry.getPlayer();
-                if (player.isOnline()) {
-                    String timeoutMessage = "§eYou have been removed from the queue due to timeout. Please try again.";
-                    plugin.getMessageUtils().sendMessage(player, timeoutMessage);
-                    
-                    // Update player data
-                    PlayerData playerData = entry.getPlayerData();
-                    playerData.setInQueue(false);
-                    plugin.getDatabaseManager().savePlayerData(playerData);
-                }
-                logger.info("Player " + entry.getPlayer().getName() + " timed out from queue");
-                return true;
-            }
-            return false;
-        });
+        List<QueueEntry> normalTimeouts = normalQueue.stream()
+            .filter(entry -> (currentTime - entry.getJoinTime()) > maxWaitMs)
+            .collect(Collectors.toList());
+        
+        for (QueueEntry entry : normalTimeouts) {
+            normalQueue.remove(entry);
+            handleQueueTimeout(entry, "normal");
+        }
         
         // Priority queue players get extended timeout
         long priorityMaxWaitMs = maxWaitMs * 2;
-        priorityQueue.removeIf(entry -> {
-            if ((currentTime - entry.getJoinTime()) > priorityMaxWaitMs) {
-                Player player = entry.getPlayer();
-                if (player.isOnline()) {
-                    String timeoutMessage = "§eYou have been removed from the priority queue due to timeout. Please try again.";
-                    plugin.getMessageUtils().sendMessage(player, timeoutMessage);
-                    
-                    // Update player data
-                    PlayerData playerData = entry.getPlayerData();
-                    playerData.setInQueue(false);
-                    plugin.getDatabaseManager().savePlayerData(playerData);
-                }
-                logger.info("Player " + entry.getPlayer().getName() + " timed out from priority queue");
-                return true;
-            }
-            return false;
-        });
+        List<QueueEntry> priorityTimeouts = priorityQueue.stream()
+            .filter(entry -> (currentTime - entry.getJoinTime()) > priorityMaxWaitMs)
+            .collect(Collectors.toList());
+        
+        for (QueueEntry entry : priorityTimeouts) {
+            priorityQueue.remove(entry);
+            handleQueueTimeout(entry, "priority");
+        }
+    }
+    
+    /**
+     * Handle queue timeout for a player
+     */
+    private void handleQueueTimeout(QueueEntry entry, String queueType) {
+        Player player = entry.getPlayer();
+        
+        if (player.isOnline()) {
+            String timeoutMessage = queueType.equals("priority") 
+                ? "§eYou have been removed from the priority queue due to timeout. Please try again."
+                : "§eYou have been removed from the queue due to timeout. Please try again.";
+            plugin.getMessageUtils().sendMessage(player, timeoutMessage);
+        }
+        
+        // Clean up player state
+        cleanupPlayerState(entry);
+        
+        logger.info("Player " + player.getName() + " timed out from " + queueType + " queue");
     }
     
     /**
