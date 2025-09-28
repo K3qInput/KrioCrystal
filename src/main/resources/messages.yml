@@ -1,0 +1,122 @@
+# CrystalElo Messages Configuration
+# Professional Crystal PvP Elo Rating and Matchmaking System
+# Author: kiro.java
+
+# General messages
+prefix: "<gradient:#ff6b6b:#4ecdc4>[CrystalElo]</gradient> "
+no_permission: "<red>You don't have permission to use this command!"
+player_not_found: "<red>Player '{player}' not found!"
+invalid_usage: "<red>Invalid usage! Use: {usage}"
+command_disabled: "<yellow>This command is currently disabled."
+maintenance_mode: "<yellow>The plugin is currently in maintenance mode."
+
+# Queue messages
+queue:
+  joined: "<green>✓ You have joined the matchmaking queue!"
+  already_in_queue: "<red>You are already in the queue!"
+  left: "<blue>ℹ You have left the matchmaking queue."
+  not_in_queue: "<red>You are not currently in the queue!"
+  estimated_wait: "<blue>Estimated wait time: {time} seconds"
+  wait_time_update: "<gray>Queue time: {time}s | Players ahead: {ahead}"
+  match_found: "<green>✓ Match found! Preparing arena..."
+  
+# Match messages
+match:
+  starting: "<green>Match starting in {countdown} seconds!"
+  started: "<green><bold>FIGHT!</bold> Match has begun!"
+  ended: "<yellow>Match ended!"
+  winner: "<green><bold>{winner}</bold> wins the match!"
+  draw: "<yellow>The match ended in a draw."
+  opponent_left: "<red>Your opponent left the match. You win by default!"
+  draw_proposed: "<yellow>{player} has proposed a draw. Type /draw to accept."
+  draw_accepted: "<green>Draw accepted! The match has ended."
+  draw_declined: "<red>Draw proposal declined."
+  draw_cooldown: "<red>You must wait {time} seconds before proposing another draw."
+  
+# Elo messages
+elo:
+  gained: "<green>+{change} Elo ({new_rating})"
+  lost: "<red>{change} Elo ({new_rating})"
+  no_change: "<gray>No Elo change ({rating})"
+  abuse_reduction: "<yellow>Elo gain reduced due to repeated matches with same opponent"
+  set_success: "<green>Set {player}'s Elo to {elo}"
+  
+# Stats messages
+stats:
+  header: "<gradient:#ff6b6b:#4ecdc4>=== {player}'s Statistics ===</gradient>"
+  elo: "<white>Elo Rating: <yellow>{elo}</yellow> <gray>(Rank #{rank})</gray>"
+  matches: "<white>Matches: <aqua>{wins}W</aqua> / <red>{losses}L</red> / <gray>{draws}D</gray>"
+  winrate: "<white>Win Rate: <green>{winrate}%</green>"
+  streak: "<white>Current Streak: {streak}"
+  best_streak: "<white>Best Streak: {best_streak}"
+  avg_wait: "<white>Average Wait Time: {wait_time}s"
+  last_played: "<white>Last Played: {last_played}"
+  
+# Leaderboard messages
+leaderboard:
+  header: "<gradient:#ff6b6b:#4ecdc4>=== Elo Leaderboard (Page {page}) ===</gradient>"
+  entry: "<gray>#{rank}</gray> <white>{player}</white> <yellow>{elo}</yellow> <gray>({winrate}% WR)</gray>"
+  footer: "<gray>Use /lb {next_page} for next page</gray>"
+  empty: "<yellow>No players found on leaderboard."
+  
+# Spectator messages
+spectator:
+  joined: "<green>Now spectating {player}'s match"
+  left: "<blue>Stopped spectating"
+  not_spectating: "<red>You are not currently spectating anyone"
+  target_not_in_match: "<red>That player is not currently in a match"
+  match_ended: "<yellow>The match you were spectating has ended"
+  
+# Admin messages
+admin:
+  reload_success: "<green>CrystalElo configuration reloaded successfully!"
+  reset_stats: "<green>Reset statistics for {player}"
+  reset_all_stats: "<green>Reset all player statistics"
+  maintenance_enabled: "<yellow>Maintenance mode enabled"
+  maintenance_disabled: "<green>Maintenance mode disabled"
+  
+# Season messages
+season:
+  started: "<green><bold>New Season Started!</bold> Season {number} is now active"
+  ended: "<yellow>Season {number} has ended! Rewards are being distributed..."
+  reset_warning: "<yellow>Season reset in {time}! Prepare for rewards distribution"
+  
+# Error messages
+errors:
+  unexpected: "<red>An unexpected error occurred. Please contact an administrator."
+  database: "<red>Database error occurred. Your progress may not be saved."
+  arena_creation: "<red>Failed to create arena. Please try again."
+  command_failed: "<red>Command execution failed. Please try again."
+  
+# Arena messages
+arena:
+  teleporting: "<blue>Teleporting to arena..."
+  ready: "<green>Arena is ready! Match will begin shortly"
+  cleanup: "<gray>Cleaning up arena..."
+  
+# Discord messages (for webhook notifications)
+discord:
+  match_result: "**{winner}** defeated **{loser}** | Elo changes: {winner_change} / {loser_change}"
+  draw_result: "**{player1}** drew with **{player2}** | Elo changes: {change1} / {change2}"
+  milestone_first_win: "🎉 **{player}** achieved their first victory!"
+  milestone_win_streak: "🔥 **{player}** is on a {streak} win streak!"
+  milestone_elo_milestone: "⭐ **{player}** reached {elo} Elo!"
+  leaderboard_update: "📊 Leaderboard Update: **{player}** is now #{rank} with {elo} Elo"
+  
+# Kit messages
+kit:
+  received: "<green>Received Crystal PvP kit!"
+  
+# Time formats
+time:
+  seconds: "{time}s"
+  minutes: "{time}m {seconds}s"
+  hours: "{time}h {minutes}m"
+  days: "{time}d {hours}h"
+  
+# Status indicators
+status:
+  online: "<green>●</green>"
+  offline: "<red>●</red>"
+  in_queue: "<yellow>●</yellow>"
+  in_match: "<blue>●</blue>"

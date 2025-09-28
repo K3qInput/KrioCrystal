@@ -1,0 +1,136 @@
+name: CrystalElo
+version: '1.0.0'
+main: java.kiro.crystalelo.CrystalEloPlugin
+author: kiro.java
+description: Professional Crystal PvP Elo Rating and Matchmaking System
+website: https://github.com/kiro-java/crystal-elo
+api-version: '1.20'
+
+softdepend:
+  - PlaceholderAPI
+  - DiscordSRV
+
+permissions:
+  crystalelo.*:
+    description: Full access to all CrystalElo commands and features
+    children:
+      crystalelo.admin: true
+      crystalelo.moderator: true
+      crystalelo.player: true
+    default: op
+
+  crystalelo.admin:
+    description: Administrative access to CrystalElo
+    children:
+      crystalelo.moderator: true
+      crystalelo.admin.reload: true
+      crystalelo.admin.reset: true
+      crystalelo.admin.setelo: true
+      crystalelo.admin.maintenance: true
+    default: op
+
+  crystalelo.moderator:
+    description: Moderator access to CrystalElo
+    children:
+      crystalelo.player: true
+      crystalelo.moderator.kick: true
+      crystalelo.moderator.ban: true
+      crystalelo.moderator.stats.others: true
+    default: op
+
+  crystalelo.player:
+    description: Basic player access to CrystalElo
+    children:
+      crystalelo.queue: true
+      crystalelo.stats: true
+      crystalelo.leaderboard: true
+      crystalelo.spectate: true
+      crystalelo.draw: true
+    default: true
+
+  crystalelo.queue:
+    description: Allows players to join matchmaking queue
+    default: true
+
+  crystalelo.stats:
+    description: Allows players to view their own stats
+    default: true
+
+  crystalelo.stats.others:
+    description: Allows viewing other players' stats
+    default: op
+
+  crystalelo.leaderboard:
+    description: Allows viewing leaderboards
+    default: true
+
+  crystalelo.spectate:
+    description: Allows spectating ongoing matches
+    default: true
+
+  crystalelo.draw:
+    description: Allows proposing draws in matches
+    default: true
+
+  crystalelo.admin.reload:
+    description: Allows reloading plugin configuration
+    default: op
+
+  crystalelo.admin.reset:
+    description: Allows resetting player statistics
+    default: op
+
+  crystalelo.admin.setelo:
+    description: Allows setting player Elo ratings
+    default: op
+
+  crystalelo.admin.maintenance:
+    description: Allows enabling/disabling maintenance mode
+    default: op
+
+  crystalelo.moderator.kick:
+    description: Allows kicking players from matches
+    default: op
+
+  crystalelo.moderator.ban:
+    description: Allows banning players from matchmaking
+    default: op
+
+commands:
+  queue:
+    description: Join the matchmaking queue
+    usage: /queue
+    permission: crystalelo.queue
+
+  leave:
+    description: Leave the matchmaking queue or current match
+    usage: /leave
+    permission: crystalelo.queue
+
+  stats:
+    description: View player statistics
+    usage: /stats [player]
+    permission: crystalelo.stats
+
+  leaderboard:
+    description: View the Elo leaderboard
+    usage: /leaderboard [page]
+    aliases: [lb, top]
+    permission: crystalelo.leaderboard
+
+  spectate:
+    description: Spectate an ongoing match
+    usage: /spectate <player>
+    aliases: [spec]
+    permission: crystalelo.spectate
+
+  draw:
+    description: Propose a draw in the current match
+    usage: /draw
+    permission: crystalelo.draw
+
+  crystalelo:
+    description: Main CrystalElo command
+    usage: /crystalelo <subcommand>
+    aliases: [ce, celo]
+    permission: crystalelo.player

@@ -1,0 +1,262 @@
+# CrystalElo Configuration File
+# Professional Crystal PvP Elo Rating and Matchmaking System
+# Author: kiro.java
+
+# Plugin settings
+plugin:
+  # Debug mode for additional logging
+  debug: false
+  # Language file to use
+  language: "en"
+  # Check for updates on startup
+  check-updates: true
+
+# Elo rating system configuration
+elo:
+  # Default Elo rating for new players
+  default-rating: 1000
+  # K-factor for Elo calculations (higher = more volatile ratings)
+  k-factor: 32
+  # Minimum possible Elo rating
+  minimum-rating: 0
+  # Maximum possible Elo rating
+  maximum-rating: 3000
+  # Elo formula type: "standard", "glicko", "k-factor-scaled"
+  formula-type: "standard"
+  # For k-factor-scaled: different K values based on rating
+  k-factor-scaling:
+    enabled: false
+    high-rating: 16    # K-factor for players above 2000 Elo
+    medium-rating: 24  # K-factor for players 1200-2000 Elo
+    low-rating: 32     # K-factor for players below 1200 Elo
+
+# Queue and matchmaking settings
+queue:
+  # Maximum time a player can wait in queue (seconds)
+  max-wait-time: 300
+  # Initial Elo range for matching (+/- this value)
+  elo-range-initial: 50
+  # How much to expand the range each interval
+  elo-range-expansion: 25
+  # How often to expand the range (seconds)
+  expansion-interval: 30
+  # Show estimated wait times
+  show-wait-times: true
+  # Priority queue for higher-rated players
+  priority-queue:
+    enabled: true
+    minimum-elo: 2000
+
+# Match configuration
+match:
+  # Countdown duration before match starts (seconds)
+  countdown-duration: 5
+  # Maximum match duration (seconds) - 0 for unlimited
+  max-duration: 600
+  # Cooldown between draw proposals (seconds)
+  draw-cooldown: 30
+  # Allow spectators during matches
+  allow-spectators: true
+  # Maximum number of spectators per match
+  max-spectators: 10
+
+# Arena and world settings
+arena:
+  # World border size for arenas
+  world-border-size: 100
+  # Spawn radius (players spawn randomly within this radius)
+  spawn-radius: 20
+  # Delay before cleaning up arena after match (seconds)
+  cleanup-delay: 60
+  # Pre-generate arenas for faster match starts
+  pre-generate:
+    enabled: true
+    count: 3
+  # Arena template settings
+  template:
+    # Ground type
+    ground-material: "OBSIDIAN"
+    # Sky light level
+    light-level: 15
+    # Time of day (0-23000)
+    time: 6000
+    # Weather (clear, rain, thunder)
+    weather: "clear"
+
+# Crystal PvP kit configuration
+kit:
+  # Armor (leather, iron, diamond, netherite)
+  armor-type: "diamond"
+  # Armor enchantments
+  armor-enchantments:
+    protection: 4
+    unbreaking: 3
+    mending: 1
+  # Weapons and tools
+  weapons:
+    sword:
+      material: "DIAMOND_SWORD"
+      enchantments:
+        sharpness: 5
+        unbreaking: 3
+        mending: 1
+    axe:
+      material: "DIAMOND_AXE"
+      enchantments:
+        efficiency: 5
+        unbreaking: 3
+  # Items and quantities
+  items:
+    end-crystals: 64
+    obsidian: 64
+    golden-apples: 16
+    chorus-fruit: 16
+    experience-bottles: 64
+    totems: 1
+  # Potions
+  potions:
+    strength: 3
+    speed: 3
+    fire-resistance: 3
+
+# Leaderboard settings
+leaderboard:
+  # Number of players per page
+  players-per-page: 10
+  # Update interval for leaderboards (minutes)
+  update-interval: 5
+  # Show inactive players (haven't played in X days)
+  show-inactive-days: 30
+  # Leaderboard types to track
+  types:
+    - "elo"
+    - "wins"
+    - "winrate"
+    - "matches"
+
+# Statistics tracking
+statistics:
+  # Stats to track per player
+  track:
+    - "elo"
+    - "wins"
+    - "losses"
+    - "draws"
+    - "matches-played"
+    - "win-rate"
+    - "average-wait-time"
+    - "longest-match"
+    - "fastest-win"
+    - "current-streak"
+    - "best-streak"
+  # Save interval (minutes)
+  save-interval: 5
+  # Keep historical data
+  keep-history: true
+
+# Season system
+season:
+  # Enable seasonal resets
+  enabled: true
+  # Season duration in days
+  duration-days: 30
+  # Reset rewards
+  reset-rewards:
+    enabled: true
+    # Rewards for top players at season end
+    top-rewards:
+      1: # First place
+        - "give {player} minecraft:netherite_ingot 16"
+        - "give {player} minecraft:diamond 32"
+      2: # Second place
+        - "give {player} minecraft:netherite_ingot 8"
+        - "give {player} minecraft:diamond 16"
+      3: # Third place
+        - "give {player} minecraft:netherite_ingot 4"
+        - "give {player} minecraft:diamond 8"
+
+# Discord integration
+discord:
+  # Enable Discord integration
+  enabled: false
+  # Discord webhook URL for notifications
+  webhook-url: ""
+  # Bot username for webhook messages
+  username: "CrystalElo"
+  # Bot avatar URL
+  avatar-url: ""
+  # Features to announce
+  match-results: true
+  leaderboard-updates: false
+  milestones: true
+  season-resets: true
+  # Webhook settings
+  webhooks:
+    match-results:
+      enabled: true
+      url: ""
+      embed-color: "#00ff00"
+    leaderboard:
+      enabled: false
+      url: ""
+      embed-color: "#ffff00"
+    milestones:
+      enabled: true
+      url: ""
+      embed-color: "#ff9900"
+
+# Anti-abuse protection
+anti-abuse:
+  # Enable anti-abuse measures
+  enabled: true
+  # Maximum matches against same player before Elo reduction
+  same-player-matches: 3
+  # Factor to reduce Elo gain by after limit reached
+  elo-reduction-factor: 0.5
+  # Reset abuse tracking every X hours
+  reset-interval-hours: 24
+  # Detect win trading patterns
+  win-trading-detection: true
+  # IP-based abuse detection
+  ip-tracking: true
+
+# Database configuration
+database:
+  # Database type: sqlite, mysql, postgresql
+  type: "sqlite"
+  # SQLite settings
+  sqlite:
+    file: "crystalelo.db"
+  # MySQL/PostgreSQL settings
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "crystalelo"
+    username: "username"
+    password: "password"
+    ssl: false
+    connection-pool-size: 10
+
+# Performance settings
+performance:
+  # Async world generation
+  async-world-generation: true
+  # Async statistics saving
+  async-stats-saving: true
+  # Cache size for player data
+  player-cache-size: 100
+  # Cache expiration time (minutes)
+  cache-expiration: 30
+
+# GUI settings
+gui:
+  # Update interval for dynamic GUIs (ticks)
+  update-interval: 20
+  # Close GUI on match start
+  close-on-match-start: true
+  # Sound effects
+  sounds:
+    enabled: true
+    click: "UI_BUTTON_CLICK"
+    success: "ENTITY_PLAYER_LEVELUP"
+    error: "ENTITY_VILLAGER_NO"

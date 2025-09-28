@@ -1,0 +1,182 @@
+# CrystalElo Arena Configuration
+# Professional Crystal PvP Elo Rating and Matchmaking System
+# Author: kiro.java
+
+# Arena template settings
+template:
+  # World settings
+  world:
+    # Environment type (normal, nether, end)
+    environment: "normal"
+    # Generate structures (villages, dungeons, etc.)
+    generate_structures: false
+    # World type (flat, normal, amplified, etc.)
+    type: "flat"
+    # Seed for world generation (0 = random)
+    seed: 0
+    
+  # Terrain settings
+  terrain:
+    # Ground level (Y coordinate)
+    ground_level: 64
+    # Ground material
+    ground_material: "OBSIDIAN"
+    # Ground thickness (blocks)
+    ground_thickness: 3
+    # Border material
+    border_material: "BEDROCK"
+    # Fill material below ground
+    fill_material: "STONE"
+    
+  # Lighting and environment
+  environment:
+    # Time of day (0-24000, 6000 = noon, 18000 = midnight)
+    time: 6000
+    # Weather (clear, rain, thunder)
+    weather: "clear"
+    # Sky light level (0-15)
+    light_level: 15
+    # Disable mob spawning
+    disable_mobs: true
+    
+  # Spawn settings
+  spawns:
+    # Distance between player spawns
+    spawn_distance: 40
+    # Spawn platform size (radius)
+    platform_size: 3
+    # Spawn platform material
+    platform_material: "OBSIDIAN"
+    # Spawn protection radius
+    protection_radius: 5
+    # Y coordinate for spawns
+    spawn_y: 65
+    
+  # World border
+  border:
+    # Initial size (blocks)
+    size: 100
+    # Center X coordinate
+    center_x: 0
+    # Center Z coordinate
+    center_z: 0
+    # Damage per second when outside border
+    damage: 1.0
+    # Warning distance from border
+    warning_distance: 5
+    
+  # Arena features
+  features:
+    # Pre-place end crystals for practice
+    crystal_spawns:
+      enabled: false
+      locations:
+        - x: 10, y: 65, z: 10
+        - x: -10, y: 65, z: -10
+        - x: 10, y: 65, z: -10
+        - x: -10, y: 65, z: 10
+    
+    # Obsidian formations for cover
+    cover_structures:
+      enabled: true
+      # Pillar locations (relative to center)
+      pillars:
+        - x: 15, z: 0, height: 3
+        - x: -15, z: 0, height: 3
+        - x: 0, z: 15, height: 3
+        - x: 0, z: -15, height: 3
+      # Wall locations
+      walls:
+        - start_x: 8, start_z: 8, end_x: 12, end_z: 8, height: 2
+        - start_x: -12, start_z: -8, end_x: -8, end_z: -8, height: 2
+        
+# Arena management settings
+management:
+  # Pre-generation settings
+  pre_generate:
+    # Number of arenas to keep ready
+    count: 3
+    # Enable pre-generation
+    enabled: true
+    
+  # Cleanup settings
+  cleanup:
+    # Delay before cleaning up arena (seconds)
+    delay: 60
+    # Force cleanup after this time regardless of players
+    force_cleanup: 300
+    # Clean up empty arenas automatically
+    auto_cleanup: true
+    
+  # Performance settings
+  performance:
+    # Use async world generation
+    async_generation: true
+    # Maximum arenas per server
+    max_arenas: 10
+    # Chunk loading radius around arena
+    chunk_radius: 2
+    
+# Spectator settings
+spectators:
+  # Enable spectator mode
+  enabled: true
+  # Maximum spectators per match
+  max_per_match: 10
+  # Spectator spawn location (relative to arena center)
+  spawn:
+    x: 0
+    y: 80
+    z: 0
+  # Give spectators items for navigation
+  give_items: true
+  # Items to give spectators
+  items:
+    - material: "COMPASS"
+      name: "<blue>Player Navigator"
+      slot: 0
+    - material: "CLOCK"
+      name: "<yellow>Match Timer"
+      slot: 1
+    - material: "BARRIER"
+      name: "<red>Leave Spectator"
+      slot: 8
+
+# World naming
+naming:
+  # Prefix for arena world names
+  prefix: "crystalelo_arena_"
+  # Include timestamp in name
+  include_timestamp: true
+  # Include player names in world name
+  include_players: false
+  
+# Disabled commands in arenas
+disabled_commands:
+  - "tp"
+  - "teleport"
+  - "tpa"
+  - "home"
+  - "spawn"
+  - "warp"
+  - "back"
+  - "gamemode"
+  - "gm"
+  - "fly"
+  - "god"
+  - "heal"
+  - "feed"
+  - "give"
+  - "item"
+  - "kit"
+  
+# Allowed commands (override disabled list)
+allowed_commands:
+  - "queue"
+  - "leave"
+  - "draw"
+  - "stats"
+  - "spectate"
+  - "msg"
+  - "r"
+  - "tell"
